@@ -2,7 +2,8 @@ import React, { useEffect } from 'react';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AppState } from 'react-native';
 import { useFonts } from 'expo-font';
 import { CormorantGaramond_600SemiBold } from '@expo-google-fonts/cormorant-garamond';
 import { Jost_400Regular, Jost_500Medium } from '@expo-google-fonts/jost';
@@ -10,6 +11,8 @@ import { colors } from '@tgc/ui';
 import { SessionProvider, useAuth } from '../src/session';
 
 SplashScreen.preventAutoHideAsync();
+// No timed refreshes while the app is in the background: each request wakes the database.
+AppState.addEventListener('change', s => focusManager.setFocused(s === 'active'));
 const queryClient = new QueryClient({ defaultOptions: { queries: { staleTime: 60_000, retry: 2 } } });
 
 function Shell() {
